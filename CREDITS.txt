@@ -1,0 +1,41 @@
+CREDITS ET LICENCES / CREDITS AND LICENSES
+
+Mod gratuit, fait par un fan. Non affilie a Rockstar Games, Take-Two ni aux marques representees.
+Les noms et logos appartiennent a leurs proprietaires.
+Free fan-made mod. Not affiliated with Rockstar Games, Take-Two or the brands shown.
+Names and logos belong to their owners.
+
+Logos
+- traces d'apres des references de Wikimedia Commons, logos-world.net, 1000logos.net, seeklogo.com,
+  pngkey.com et logowik.com ;
+- certains viennent de textures de mods GTA V :
+  2018 Ferrari 812 Superfast (Gta5KoRn), 2001 Lamborghini Murcielago VT (Scrapper13),
+  Dodge Challenger (tk0wnz), Mercedes-AMG GT63S (Rmod), ainsi que des mods
+  Honda Civic Type R FK8 (Vsoreny), Audi RS7 (SaleeN) et Range Rover Velar (gt@Cool + EVC).
+
+Compatibilite avec Bandaid et LMB / Bandaid and LMB support: idee et premiere version envoyees par un joueur /
+idea and first version sent by a player.
+
+Lecture des archives / archive reading: vicerpf (https://github.com/0x000NULL/vicerpf), modifie / modified
+
+MIT License
+
+Copyright (c) 2026 Ethan Aldrich
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

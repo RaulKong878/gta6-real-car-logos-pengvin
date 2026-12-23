@@ -9,6 +9,7 @@ fn main() {
         .include("include")
         .flag("-fPIC")
         .flag("-fvisibility=default")
+        .flag("-Dpengvin_mod_entry=real_car_logos_cpp_entry")
         .compile("real_car_logos");
     println!("cargo:rustc-link-lib=z");
 }
