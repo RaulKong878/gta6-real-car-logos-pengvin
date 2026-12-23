@@ -5,12 +5,12 @@
   "mods": [
     {
       "id": "real-car-logos",
-      "name": "Real Car Logos",
+      "name": "Real Car Logos (v1.9 - Native PengVIn Port)",
       "version": "1.9.0",
       "author": "robin00795 (Linux/PengVIn port: RaulKong878)",
       "category": "Graphics",
-      "summary": "Native Linux/PengVIn (ABI 1.4) port of Real Car Logos for GTA VI - real car badges & names for 168 vehicles, applied in memory via .carpatch VFS overrides.",
-      "description": "Native Linux (x86-64) PengVIn ABI 1.4 port of Real Car Logos v1.9 by robin00795. Original mod/data/design by robin00795. Put the 39 .carpatch files (from your own GTA VI Xbox 1.0.2.1 copy via upstream installer) into ~/.local/share/PengVIn/mods/real-car-logos/carswap/.",
+      "summary": "Replaces the fictional car badges in GTA VI with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, and steering wheels) in all 13 game languages, including traffic vehicles.",
+      "description": "No game files modified: all 39 .carpatch files are applied in memory via PengVIn's native FileWatcher & DirectStorage VFS override APIs. Upstream: robin00795/gta6-real-car-logos (v1.9), ported natively to Linux x86-64 for PengVIn ABI v1.4. Credits: See CREDITS.txt from the upstream release. Free fan-made mod, not affiliated with Rockstar Games, Take-Two, or the brands shown.",
       "library": "real-car-logos.so",
       "path": "native",
       "abi": "1.4",
