@@ -1,6 +1,8 @@
 # Real Car Logos — GTA VI (Native PengVIn Port, Linux)
 
-Native Linux x86-64 port of [robin00795/gta6-real-car-logos](https://github.com/robin00795/gta6-real-car-logos) for [PengVIn](https://radicle.network/nodes/iris.radicle.network/rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b) (ABI v1.4).
+**Native Linux (x86-64) port for PengVIn (ABI v1.4)** of the official mod **Real Car Logos for GTA VI (v1.9)** by **robin00795**: [github.com/robin00795/gta6-real-car-logos](https://github.com/robin00795/gta6-real-car-logos).
+
+The original mod, all badges, vehicle names, `.carpatch` data, concept and design belong to **robin00795**. This repository contains only the native Linux/PengVIn loader port, written in C++17 for Linux x86-64.
 
 Replaces GTA VI's fictional car badges with real-world brand badges and real vehicle names across **168 vehicles** (cars, motorbikes, quads, steering wheels) in all 13 game languages — including traffic vehicles.
 
@@ -103,8 +105,8 @@ The module exports `pengvin_mod_entry` and speaks PengVIn ABI v1.4 (`pengvin_mod
 
 ## Credits
 
-- Original mod & carpatch data: **robin00795** — https://github.com/robin00795/gta6-real-car-logos (v1.9)
-- Native Linux / PengVIn port: **RaulKong878**
+- **Official original mod, data & design: robin00795** — https://github.com/robin00795/gta6-real-car-logos (v1.9)
+- **Native Linux / PengVIn (ABI v1.4) port:** RaulKong878
 - Upstream credits: see [CREDITS.txt in the upstream release](https://github.com/robin00795/gta6-real-car-logos/blob/main/paquet/CREDITS.txt). Names and logos belong to their owners.
 
 Free fan-made mod, not affiliated with Rockstar Games, Take-Two, or the brands shown. Offline only.
