@@ -16,8 +16,8 @@
       "abi": "1.4",
       "upstream": "https://github.com/robin00795/gta6-real-car-logos",
       "prebuilt": {
-        "url": "https://github.com/RaulKong878/gta6-real-car-logos-pengvin/releases/download/v1.9.0-pengvin/real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz",
-        "sha256": "1dfaf4daff15c056a3181c5f2a598ccc6dd1a35b2cdb66c127c8898262b6161d"
+        "url": "https://github.com/RaulKong878/gta6-real-car-logos-pengvin/releases/download/v1.9.0-pengvin.2/real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz",
+        "sha256": "5c9a6300746b328a574eec0cb8f2185f16f2904577a03251aa82015c873c8305"
       }
     }
   ]
