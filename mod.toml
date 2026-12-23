@@ -1,0 +1,7 @@
+name = "Real Car Logos"
+version = "1.9.0"
+author = "robin00795 (Linux PengVIn port)"
+description = "Real car badges and real vehicle names for 168 vehicles in GTA VI (native PengVIn port)."
+library = "real-car-logos.so"
+enabled = true
+abi = "1.4"

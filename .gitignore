@@ -1,0 +1,9 @@
+# build artifacts
+*.o
+*.so
+test_host
+/build/
+/dist/
+# upstream release payload (large, fetch from upstream release)
+release/
+*.zip
