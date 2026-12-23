@@ -28,14 +28,22 @@ Replaces GTA VI's fictional car badges with real-world brand badges and real veh
 - [PengVIn](https://portwatch-vi.xyz/) launcher on Linux (x86-64), ABI v1.4
 - ~3 GB free on the drive of the mod folder
 
-## Install (PengVIn)
+## Install in PengVIn (simple)
 
-1. Download the release archive for this port (or build it yourself — see below).
-2. Create the mod folder: `~/.local/share/PengVIn/mods/real-car-logos/`
-3. Copy into it: `real-car-logos.so`, `mod.toml`, `icon.png`, and the `carswap/` directory containing the 39 `.carpatch` files.
-4. Make sure `enabled = true` in `mod.toml`, then launch GTA VI through PengVIn.
+### Option A — direct copy (recommended, 2 minutes)
 
-Your final layout should look like:
+1. Download `real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz` from the [Releases page](https://github.com/RaulKong878/gta6-real-car-logos-pengvin/releases/latest).
+2. Extract it into the PengVIn mods folder:
+   ```bash
+   mkdir -p ~/.local/share/PengVIn/mods
+   tar -xzf real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz -C ~/.local/share/PengVIn/mods/
+   ```
+   This creates `~/.local/share/PengVIn/mods/real-car-logos/` with `real-car-logos.so`, `mod.toml` and `icon.png`.
+3. Add the 39 `.carpatch` data files (see below) into:
+   `~/.local/share/PengVIn/mods/real-car-logos/carswap/`
+4. Open PengVIn Launcher → **Mods** and make sure **Real Car Logos** is enabled (or keep `enabled = true` in `mod.toml`). Launch the game through PengVIn.
+
+Final layout:
 
 ```text
 ~/.local/share/PengVIn/mods/real-car-logos/
@@ -49,12 +57,23 @@ Your final layout should look like:
     └── noms_*.carpatch   (39 files total)
 ```
 
-### Getting the `.carpatch` files
+### Option B — add this repo in PengVIn Mod Browser
 
-This repo ships the **native Linux loader source** (`.so`). The 39 `.carpatch` data files come from the upstream release and must be generated/obtained from your own copy of the game using the upstream installer (they are not redistributed here). 
+1. Open **PengVIn Launcher** (`pengvin gui`).
+2. Go to the **Mod Browser** / mod sources.
+3. Add this GitHub repository as a source:
+   `https://github.com/RaulKong878/gta6-real-car-logos-pengvin`
+4. Install/refresh from the catalog, then do step 3 from Option A (place the `carswap/` `.carpatch` files next to the installed mod). The `.carpatch` data is not redistributed here because it is generated from your own game copy.
 
-- Upstream release (v1.9): https://github.com/robin00795/gta6-real-car-logos/releases/latest — download `Vrais-Logos-Voitures-1.9.zip` and run the upstream installer against your own game copy to produce the `carswap/` folder, then place that `carswap/` folder next to `real-car-logos.so` as shown above.
-- The upstream `LICENSE` / credits and vehicle list apply to the data.
+### Getting the `.carpatch` files (required)
+
+This repo ships the **native Linux loader** (`.so`) + source. The 39 `.carpatch` data files come from upstream and must be produced from **your own** GTA VI copy (they are not redistributed here):
+
+1. Download upstream v1.9: https://github.com/robin00795/gta6-real-car-logos/releases/latest (`Vrais-Logos-Voitures-1.9.zip`).
+2. Run the upstream installer against your own GTA VI (Xbox build 1.0.2.1) copy to generate the `carswap/` folder.
+3. Copy that `carswap/` folder into `~/.local/share/PengVIn/mods/real-car-logos/`.
+
+Upstream credits/license/vehicle list apply to the data: https://github.com/robin00795/gta6-real-car-logos
 
 ## Build from source
 
