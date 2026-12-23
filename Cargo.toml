@@ -1,0 +1,16 @@
+[package]
+name = "real-car-logos"
+version = "1.9.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Native Linux/PengVIn (ABI 1.4) port of Real Car Logos for GTA VI"
+
+[lib]
+name = "real_car_logos"
+crate-type = ["cdylib"]
+
+[build-dependencies]
+cc = "1.13.0"
+
+[workspace]
