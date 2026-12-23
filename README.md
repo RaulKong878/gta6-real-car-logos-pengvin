@@ -108,3 +108,5 @@ The module exports `pengvin_mod_entry` and speaks PengVIn ABI v1.4 (`pengvin_mod
 - Upstream credits: see [CREDITS.txt in the upstream release](https://github.com/robin00795/gta6-real-car-logos/blob/main/paquet/CREDITS.txt). Names and logos belong to their owners.
 
 Free fan-made mod, not affiliated with Rockstar Games, Take-Two, or the brands shown. Offline only.
+
+<!-- portwatch-verify-zectbqtmlwhl -->
