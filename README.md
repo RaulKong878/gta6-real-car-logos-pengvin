@@ -1,5 +1,10 @@
 # Real Car Logos — GTA VI (Native PengVIn Port, Linux)
 
+| Platform | PengVIn ABI | Upstream | Vehicles | Languages | Data files |
+|---|---|---|---|---|---|
+| Linux x86-64 (native, no Proton) | v1.4 | `robin00795` v1.9 | 168 + 148 steering wheels | 13 | 39 `.carpatch` |
+
+
 **Native Linux (x86-64) port for PengVIn (ABI v1.4)** of the official mod **Real Car Logos for GTA VI (v1.9)** by **robin00795**: [github.com/robin00795/gta6-real-car-logos](https://github.com/robin00795/gta6-real-car-logos).
 
 The original mod, all badges, vehicle names, `.carpatch` data, concept and design belong to **robin00795**. This repository contains only the native Linux/PengVIn loader port, written in C++17 for Linux x86-64.
@@ -102,6 +107,12 @@ The module exports `pengvin_mod_entry` and speaks PengVIn ABI v1.4 (`pengvin_mod
 - Dialogue, mission texts and descriptions keep the original names.
 - Another carswap mod touching the same cars may conflict.
 - If nothing shows in game, check the PengVIn/mod log for `real-car-logos` lines.
+
+## Links
+
+- PortWatch listing: https://portwatch-vi.xyz/mods/#real-car-logos-pengvin-native-linux-port
+- Official PengVIn catalog PR: https://git.gtahub.st/pengvin-community/pengvin-community-mods/pulls/149
+- Releases: https://github.com/RaulKong878/gta6-real-car-logos-pengvin/releases
 
 ## Credits
 
