@@ -135,6 +135,7 @@ int main() {
     host.abi_version = PENGVIN_MOD_ABI_VERSION;
     host.title_base = reinterpret_cast<uintptr_t>(g_mock.title_img.data());
     host.title_image_size = static_cast<uint32_t>(g_mock.title_img.size());
+    host.title_timestamp = 0x6af783d4u; // GTA VI build 1.0.2.1 expected by the signature patch
     host.log = mock_log;
     host.memory.find_pattern = mock_find_pattern;
     host.hooks.stage_patch = mock_stage_patch;

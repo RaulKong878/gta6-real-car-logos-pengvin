@@ -665,21 +665,35 @@ extern "C" __attribute__((visibility("default"))) bool pengvin_mod_entry(
     try {
         if (!host || !callbacks) return false;
         if (host->abi_version != PENGVIN_MOD_ABI_VERSION) return false;
-        /* ABI 1.6 needed for host->title_dir and session.to_host_path. */
-        if (host->size < offsetof(pengvin_host_api_t, title_dir) + sizeof(host->title_dir)) {
-            return false;
-        }
-        if (host->size < offsetof(pengvin_host_api_t, session) + sizeof(host->session)) return false;
-        if (!host->session.to_host_path) return false;
+        if (host->size < offsetof(pengvin_host_api_t, mod_dir) + sizeof(host->mod_dir)) return false;
 
-        g_state.host = *host;
+        std::memset(&g_state.host, 0, sizeof(g_state.host));
+        size_t copy = host->size < sizeof(g_state.host) ? static_cast<size_t>(host->size) : sizeof(g_state.host);
+        std::memcpy(&g_state.host, host, copy);
+        /* Keep reported size honest for our own guarded checks. */
+        if (g_state.host.size == 0 || g_state.host.size > sizeof(g_state.host)) g_state.host.size = static_cast<uint32_t>(sizeof(g_state.host));
         g_state.has_host = true;
 
         if (host->mod_dir.data && host->mod_dir.len > 0) {
             g_state.mod_dir.assign(reinterpret_cast<const char *>(host->mod_dir.data), host->mod_dir.len);
             while (!g_state.mod_dir.empty() && g_state.mod_dir.back() == '/') g_state.mod_dir.pop_back();
         }
-        g_state.game_dir_hint = get_game_root_linux(host);
+
+        /* ABI 1.6+: prefer host-provided title_dir + to_host_path. */
+        bool has_title_dir = host->size >= offsetof(pengvin_host_api_t, title_dir) + sizeof(host->title_dir);
+        bool has_session = host->size >= offsetof(pengvin_host_api_t, session) + sizeof(host->session);
+        if (has_title_dir && has_session && host->session.to_host_path) {
+            g_state.game_dir_hint = get_game_root_linux(host);
+        }
+        /* Fallback: derive from HOME (runtime, no hardcoded user path in binary). */
+        if (g_state.game_dir_hint.empty()) {
+            const char *home = std::getenv("HOME");
+            if (home && *home) {
+                std::string cand = std::string(home) + "/Games/GTAVI";
+                struct stat st {};
+                if (::stat(cand.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) g_state.game_dir_hint = cand;
+            }
+        }
         if (g_state.game_dir_hint.empty()) {
             log_msg(PENGVIN_LOG_WARN, "title directory not available from host; archive path resolution may fail");
         } else {

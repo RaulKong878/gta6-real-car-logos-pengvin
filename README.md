@@ -2,10 +2,10 @@
 
 | Platform | PengVIn ABI | Upstream | Vehicles | Languages | Data files |
 |---|---|---|---|---|---|
-| Linux x86-64 (native, no Proton) | v1.6 | `robin00795` v1.9 | 168 + 148 steering wheels | 13 | 39 `.carpatch` |
+| Linux x86-64 (native, no Proton) | v1.4+ | `robin00795` v1.9 | 168 + 148 steering wheels | 13 | 39 `.carpatch` |
 
 
-**Native Linux (x86-64) port for PengVIn (ABI v1.6)** of the official mod **Real Car Logos for GTA VI (v1.9)** by **robin00795**: [github.com/robin00795/gta6-real-car-logos](https://github.com/robin00795/gta6-real-car-logos).
+**Native Linux (x86-64) port for PengVIn (ABI v1.4+, using ABI 1.6 title-path APIs when available)** of the official mod **Real Car Logos for GTA VI (v1.9)** by **robin00795**: [github.com/robin00795/gta6-real-car-logos](https://github.com/robin00795/gta6-real-car-logos).
 
 The original mod, all badges, vehicle names, `.carpatch` data, concept and design belong to **robin00795**. This repository contains only the native Linux/PengVIn loader port, written in C++17 for Linux x86-64.
 
@@ -32,7 +32,7 @@ Replaces GTA VI's fictional car badges with real-world brand badges and real veh
 ## Requirements
 
 - GTA VI Xbox build **1.0.2.1** (offline only)
-- [PengVIn](https://portwatch-vi.xyz/) launcher on Linux (x86-64), ABI v1.6+
+- [PengVIn](https://portwatch-vi.xyz/) launcher on Linux (x86-64), mod ABI v1.4 or newer (stable and unstable/nightly).
 - ~3 GB free on the drive of the mod folder
 
 ## Install in PengVIn (simple)
@@ -101,15 +101,17 @@ Upstream credits/license/vehicle list apply to the data: https://github.com/robi
 # deps: g++ (C++17), zlib
 ./build.sh
 # output: build/real-car-logos.so
+bash tests/test-abi-compat.sh
+# smoke-tests the packaged/native and standalone loaders against ABI 1.4, 1.6 and 1.8
 ```
 
-The module exports `pengvin_mod_entry` and speaks PengVIn ABI v1.4 (`pengvin_mod.h` included). It watches archive opens/reads via `world.watch_files` and serves patched byte ranges through `world.register_vfs_override` / read hooks — same carpatch v2 format as upstream, resolved against the game dir from `~/.config/PengVIn/config.toml`.
+The module exports `pengvin_mod_entry` and requires only the PengVIn mod ABI v1.4 baseline. It watches archive opens/reads via `world.watch_files` and serves patched byte ranges through `world.register_vfs_override` / read hooks — same carpatch v2 format as upstream. For ABI 1.6+ it prefers host-provided `title_dir` and `session.to_host_path`; on older hosts it falls back to `$HOME/Games/GTAVI` without embedding a username or fixed absolute home path in the binary.
 
 ## How the port works
 
 - Parses upstream `.carpatch` v2 files (magic `CARPATCH`, version 2, 39 files covering logos, marques, vehicle names in 13 languages).
 - Reads `.carpatch` data from PengVIn mod data dir (`host.data_dir()/carswap`), so generated data survives mod updates.
-- Resolves title archive paths through `host.session.to_host_path` / `host.title_dir` (ABI 1.6), with basename fallback inside the title folder; no hardcoded local paths.
+- Resolves title archive paths through `host.session.to_host_path` / `host.title_dir` when those ABI 1.6 fields are present; on older hosts, uses the runtime `$HOME/Games/GTAVI` fallback and matches archive basenames. No user-specific absolute path is embedded in the binary.
 - Registers a PengVIn file watcher and VFS overrides so reads against matching archives return patched bytes in memory. No game file is written.
 - Signature handling: for build 1.0.2.1 only (`title_timestamp 0x6af783d4`), stages the archive signature-check patch in memory when a patch requires it. Other builds are refused for that patch.
 - Defensive loading: caps part count before reserve, bounds-checks fields, and skips a malformed `.carpatch` file individually (logs the reason) instead of disabling the whole mod.
