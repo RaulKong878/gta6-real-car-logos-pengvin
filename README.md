@@ -2,10 +2,10 @@
 
 | Platform | PengVIn ABI | Upstream | Vehicles | Languages | Data files |
 |---|---|---|---|---|---|
-| Linux x86-64 (native, no Proton) | v1.4 | `robin00795` v1.9 | 168 + 148 steering wheels | 13 | 39 `.carpatch` |
+| Linux x86-64 (native, no Proton) | v1.6 | `robin00795` v1.9 | 168 + 148 steering wheels | 13 | 39 `.carpatch` |
 
 
-**Native Linux (x86-64) port for PengVIn (ABI v1.4)** of the official mod **Real Car Logos for GTA VI (v1.9)** by **robin00795**: [github.com/robin00795/gta6-real-car-logos](https://github.com/robin00795/gta6-real-car-logos).
+**Native Linux (x86-64) port for PengVIn (ABI v1.6)** of the official mod **Real Car Logos for GTA VI (v1.9)** by **robin00795**: [github.com/robin00795/gta6-real-car-logos](https://github.com/robin00795/gta6-real-car-logos).
 
 The original mod, all badges, vehicle names, `.carpatch` data, concept and design belong to **robin00795**. This repository contains only the native Linux/PengVIn loader port, written in C++17 for Linux x86-64.
 
@@ -32,7 +32,7 @@ Replaces GTA VI's fictional car badges with real-world brand badges and real veh
 ## Requirements
 
 - GTA VI Xbox build **1.0.2.1** (offline only)
-- [PengVIn](https://portwatch-vi.xyz/) launcher on Linux (x86-64), ABI v1.4
+- [PengVIn](https://portwatch-vi.xyz/) launcher on Linux (x86-64), ABI v1.6+
 - ~3 GB free on the drive of the mod folder
 
 ## Install in PengVIn (simple)
@@ -46,22 +46,23 @@ Replaces GTA VI's fictional car badges with real-world brand badges and real veh
    tar -xzf real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz -C ~/.local/share/PengVIn/mods/
    ```
    This creates `~/.local/share/PengVIn/mods/real-car-logos/` with `real-car-logos.so`, `mod.toml` and `icon.png`.
-3. Add the 39 `.carpatch` data files (see below) into:
-   `~/.local/share/PengVIn/mods/real-car-logos/carswap/`
+3. Add the 39 `.carpatch` data files (see below) into PengVIn's **mod data** folder (kept across mod updates; the install folder is replaced on update):
+   `~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/`
 4. Open PengVIn Launcher → **Mods** and make sure **Real Car Logos** is enabled (or keep `enabled = true` in `mod.toml`). Launch the game through PengVIn.
 
 Final layout:
 
 ```text
-~/.local/share/PengVIn/mods/real-car-logos/
+~/.local/share/PengVIn/mods/real-car-logos/        (install; replaced on updates)
 ├── real-car-logos.so
 ├── mod.toml
-├── icon.png
-└── carswap/
-    ├── logos_planches.carpatch
-    ├── logos_stickers_0.carpatch
-    ├── marques_*.carpatch
-    └── noms_*.carpatch   (39 files total)
+└── icon.png
+
+~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/   (your data; kept across updates)
+├── logos_planches.carpatch
+├── logos_stickers_0.carpatch
+├── marques_*.carpatch
+└── noms_*.carpatch   (39 files total)
 ```
 
 ### Option B — add this repo in PengVIn Mod Browser
@@ -70,15 +71,27 @@ Final layout:
 2. Go to the **Mod Browser** / mod sources.
 3. Add this GitHub repository as a source:
    `https://github.com/RaulKong878/gta6-real-car-logos-pengvin`
-4. Install/refresh from the catalog, then do step 3 from Option A (place the `carswap/` `.carpatch` files next to the installed mod). The `.carpatch` data is not redistributed here because it is generated from your own game copy.
+4. Install/refresh from the catalog, then do step 3 from Option A (place the `carswap/` `.carpatch` files in `~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/`). The `.carpatch` data is not redistributed here because it is generated from your own game copy.
 
 ### Getting the `.carpatch` files (required)
 
 This repo ships the **native Linux loader** (`.so`) + source. The 39 `.carpatch` data files come from upstream and must be produced from **your own** GTA VI copy (they are not redistributed here):
 
 1. Download upstream v1.9: https://github.com/robin00795/gta6-real-car-logos/releases/latest (`Vrais-Logos-Voitures-1.9.zip`).
-2. Run the upstream installer against your own GTA VI (Xbox build 1.0.2.1) copy to generate the `carswap/` folder.
-3. Copy that `carswap/` folder into `~/.local/share/PengVIn/mods/real-car-logos/`.
+2. Generate `carswap/` from your own GTA VI (Xbox build 1.0.2.1) copy.
+
+**Linux (upstream exporter, builds on Linux):**
+```bash
+git clone https://github.com/robin00795/gta6-real-car-logos.git
+cd gta6-real-car-logos
+./build/build-exporter.sh
+mkdir -p out/carswap
+./build/exporter "/path/to/GTAVI" ./logos.pak ./out
+cp -a out/carswap/. ~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/
+```
+Use the real path to your title folder (the one that contains `levels.rpf` / game files). `logos.pak` is in the upstream repo.
+
+**Windows (upstream installer):** run the upstream installer against your own title copy to generate `carswap/`, then copy that `carswap/` folder to `~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/` on Linux.
 
 Upstream credits/license/vehicle list apply to the data: https://github.com/robin00795/gta6-real-car-logos
 
@@ -94,10 +107,18 @@ The module exports `pengvin_mod_entry` and speaks PengVIn ABI v1.4 (`pengvin_mod
 
 ## How the port works
 
-- Parses upstream `.carpatch` v2 files (magic `CARPATCH`, version 2, zlib-compressed per-part payloads, 39 files covering logos, marques, vehicle names in 13 languages).
-- Resolves target archive paths (Windows paths from the patch → Linux game paths) by matching archive size and basename under the PengVIn game directory.
-- Registers a PengVIn file watcher and VFS overrides so reads against matching archives return the patched bytes in memory. No game file is written.
-- Signature handling: mirrors upstream behavior (unsigned handling gated by patch flags) through the host memory/patch primitives.
+- Parses upstream `.carpatch` v2 files (magic `CARPATCH`, version 2, 39 files covering logos, marques, vehicle names in 13 languages).
+- Reads `.carpatch` data from PengVIn mod data dir (`host.data_dir()/carswap`), so generated data survives mod updates.
+- Resolves title archive paths through `host.session.to_host_path` / `host.title_dir` (ABI 1.6), with basename fallback inside the title folder; no hardcoded local paths.
+- Registers a PengVIn file watcher and VFS overrides so reads against matching archives return patched bytes in memory. No game file is written.
+- Signature handling: for build 1.0.2.1 only (`title_timestamp 0x6af783d4`), stages the archive signature-check patch in memory when a patch requires it. Other builds are refused for that patch.
+- Defensive loading: caps part count before reserve, bounds-checks fields, and skips a malformed `.carpatch` file individually (logs the reason) instead of disabling the whole mod.
+
+## Notes
+
+- Turns off the archive signature check **in memory only** (no game file written), and only for GTA VI Xbox build 1.0.2.1.
+- Overlaps/conflicts with other mods touching the same vehicle badges/names: **`real-car-names`**, **`real-florida-overhaul`**, and similar car-badge/vehicle-name mods.
+- Put `.carpatch` data in `~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/` so it survives mod updates.
 
 ## Known limits (inherited from upstream)
 
@@ -105,14 +126,21 @@ The module exports `pengvin_mod_entry` and speaks PengVIn ABI v1.4 (`pengvin_mod
 - Apart from the three Peterbilt trucks, trucks and motorhomes are not done yet.
 - A few cars still have an old model name somewhere; distant LODs may keep the old simplified text.
 - Dialogue, mission texts and descriptions keep the original names.
-- Another carswap mod touching the same cars may conflict.
-- If nothing shows in game, check the PengVIn/mod log for `real-car-logos` lines.
+- Another carswap mod touching the same cars may conflict (`real-car-names`, `real-florida-overhaul`, etc.).
+- If nothing shows in game, check the PengVIn/mod log for `real-car-logos` lines and confirm the `.carpatch` files are in `~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/`.
 
 ## Links
 
 - PortWatch listing: https://portwatch-vi.xyz/mods/#real-car-logos-pengvin-native-linux-port
 - Official PengVIn catalog PR: https://git.gtahub.st/pengvin-community/pengvin-community-mods/pulls/149
+- Upstream source: https://github.com/robin00795/gta6-real-car-logos
 - Releases: https://github.com/RaulKong878/gta6-real-car-logos-pengvin/releases
+
+## Upstream permission / license status
+
+- Upstream repo currently declares **no license** (`license: null` on GitHub at the time of this port) and the original mod/data/assets are by **robin00795**.
+- This repo contains the **Linux/PengVIn loader port** (MIT-licensed source files authored for this port) and does **not** redistribute the 39 `.carpatch` data files (users generate them from their own copy with the upstream tool).
+- Because the loader is derived from upstream `carswap.c` and the repo reuses upstream icon/screenshots for documentation, **written permission from robin00795 is required by PengVIn catalog CONTRIBUTING §5** and is being requested/linked in the catalog PR thread.
 
 ## Credits
 

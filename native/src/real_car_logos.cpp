@@ -106,31 +106,44 @@ bool ends_with_ci(const std::string &s, const char *suffix) noexcept {
     return true;
 }
 
-std::string read_game_dir_from_config() {
-    const char *home = std::getenv("HOME");
-    if (!home || !*home) return {};
-    std::string cfg = std::string(home) + "/.config/PengVIn/config.toml";
-    FILE *f = std::fopen(cfg.c_str(), "rb");
-    if (!f) return {};
-    char line[1024];
-    std::string result;
-    while (std::fgets(line, sizeof(line), f)) {
-        std::string s(line);
-        if (s.rfind("game", 0) == 0) {
-            auto eq = s.find('=');
-            if (eq != std::string::npos) {
-                auto q1 = s.find('"', eq + 1);
-                auto q2 = (q1 != std::string::npos) ? s.find('"', q1 + 1) : std::string::npos;
-                if (q1 != std::string::npos && q2 != std::string::npos && q2 > q1 + 1) {
-                    result = s.substr(q1 + 1, q2 - q1 - 1);
-                    while (!result.empty() && result.back() == '/') result.pop_back();
-                    break;
-                }
-            }
-        }
+static std::string join_path(const std::string &a, const std::string &b) {
+    if (a.empty()) return b;
+    if (a.back() == '/') return a + b;
+    return a + "/" + b;
+}
+
+static std::string host_path_to_linux(const pengvin_host_api_t *host, const char *host_path) {
+    pengvin_utf8_t in{reinterpret_cast<const uint8_t *>(host_path), std::strlen(host_path)};
+    char out[PATH_MAX];
+    size_t n = host->session.to_host_path(host->session.ctx, in, reinterpret_cast<uint8_t *>(out), sizeof(out));
+    if (n == 0 || n >= sizeof(out)) return {};
+    out[n] = '\0';
+    return std::string(out, n);
+}
+
+static std::string get_game_root_linux(const pengvin_host_api_t *host) {
+    if (host->title_dir.data && host->title_dir.len > 0) {
+        std::string p(reinterpret_cast<const char *>(host->title_dir.data), host->title_dir.len);
+        while (!p.empty() && p.back() == '/') p.pop_back();
+        if (!p.empty() && p.front() == '/') return p; /* already a host path */
+        std::string mapped = host_path_to_linux(host, p.c_str());
+        if (!mapped.empty()) return mapped;
     }
-    std::fclose(f);
-    return result;
+    return {};
+}
+
+static std::string get_carswap_dir(const pengvin_host_api_t *host) {
+    if (host->data_dir.data && host->data_dir.len > 0) {
+        std::string base(reinterpret_cast<const char *>(host->data_dir.data), host->data_dir.len);
+        while (!base.empty() && base.back() == '/') base.pop_back();
+        return join_path(base, "carswap");
+    }
+    if (host->mod_dir.data && host->mod_dir.len > 0) {
+        std::string base(reinterpret_cast<const char *>(host->mod_dir.data), host->mod_dir.len);
+        while (!base.empty() && base.back() == '/') base.pop_back();
+        return join_path(base, "carswap");
+    }
+    return {};
 }
 
 std::string extract_basename(const std::string &path) {
@@ -138,28 +151,25 @@ std::string extract_basename(const std::string &path) {
     return (pos == std::string::npos) ? path : path.substr(pos + 1);
 }
 
-std::string resolve_archive_path(const char *raw_path, size_t raw_len, uint64_t expected_len) {
+static std::string title_path_to_linux(const char *raw_path, size_t raw_len) {
+    if (!raw_path || raw_len == 0) return {};
     std::string p(raw_path, raw_len);
     std::replace(p.begin(), p.end(), '\\', '/');
-
-    auto matches_file = [expected_len](const std::string &cand) -> bool {
-        if (cand.empty()) return false;
+    // Fast path: already a host path.
+    if (!p.empty() && p.front() == '/') {
         struct stat st {};
-        if (::stat(cand.c_str(), &st) != 0) return false;
-        return S_ISREG(st.st_mode) && static_cast<uint64_t>(st.st_size) == expected_len;
-    };
-
-    if (matches_file(p)) return p;
-
-    // Strip Windows drive prefix like "Z:/..." or "C:/..."
-    if (p.size() >= 3 && p[1] == ':' && p[2] == '/') {
-        std::string stripped = p.substr(2);
-        if (matches_file(stripped)) return stripped;
+        if (::stat(p.c_str(), &st) == 0 && S_ISREG(st.st_mode)) return p;
     }
-
+    if (g_state.has_host && g_state.host.session.to_host_path) {
+        std::string mapped = host_path_to_linux(&g_state.host, p.c_str());
+        if (!mapped.empty()) {
+            struct stat st {};
+            if (::stat(mapped.c_str(), &st) == 0 && S_ISREG(st.st_mode)) return mapped;
+        }
+    }
+    // Fallback: resolve by basename inside host.title_dir.
     std::string base = extract_basename(p);
-    if (!g_state.game_dir_hint.empty()) {
-        // Try matching relative suffix after "GTAVI/" or "gtavi/"
+    if (!g_state.game_dir_hint.empty() && !base.empty()) {
         std::string lower = p;
         std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) {
             return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : static_cast<char>(c);
@@ -167,23 +177,30 @@ std::string resolve_archive_path(const char *raw_path, size_t raw_len, uint64_t 
         auto pos = lower.find("/gtavi/");
         if (pos != std::string::npos) {
             std::string cand = g_state.game_dir_hint + "/" + p.substr(pos + 7);
-            if (matches_file(cand)) return cand;
+            struct stat st {};
+            if (::stat(cand.c_str(), &st) == 0 && S_ISREG(st.st_mode)) return cand;
         }
         std::string cand_root = g_state.game_dir_hint + "/" + base;
-        if (matches_file(cand_root)) return cand_root;
+        struct stat st {};
+        if (::stat(cand_root.c_str(), &st) == 0 && S_ISREG(st.st_mode)) return cand_root;
         std::string cand_ttpf = g_state.game_dir_hint + "/data/ttdb/vehicles/" + base;
-        if (matches_file(cand_ttpf)) return cand_ttpf;
-    }
-
-    // Fallback default path
-    const std::string fallback_root = "/home/raulkong878/Games/GTAVI";
-    if (g_state.game_dir_hint != fallback_root) {
-        std::string cand1 = fallback_root + "/" + base;
-        if (matches_file(cand1)) return cand1;
-        std::string cand2 = fallback_root + "/data/ttdb/vehicles/" + base;
-        if (matches_file(cand2)) return cand2;
+        if (::stat(cand_ttpf.c_str(), &st) == 0 && S_ISREG(st.st_mode)) return cand_ttpf;
     }
     return {};
+}
+
+std::string resolve_archive_path(const char *raw_path, size_t raw_len, uint64_t expected_len) {
+    std::string cand = title_path_to_linux(raw_path, raw_len);
+    if (cand.empty()) return {};
+    struct stat st {};
+    if (::stat(cand.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) return {};
+    if (static_cast<uint64_t>(st.st_size) != expected_len) {
+        log_msg(PENGVIN_LOG_WARN, "archive size mismatch for %s (have %llu, want %llu)",
+                cand.c_str(), static_cast<unsigned long long>(st.st_size),
+                static_cast<unsigned long long>(expected_len));
+        return {};
+    }
+    return cand;
 }
 
 bool load_carpatch_file(const std::string &full_path, const std::string &name) {
@@ -219,6 +236,12 @@ bool load_carpatch_file(const std::string &full_path, const std::string &name) {
         log_msg(PENGVIN_LOG_WARN, "%s: not a valid .carpatch v2 file, ignored", name.c_str());
         return false;
     }
+    constexpr uint32_t kMaxParts = 100000u;
+    if (count > kMaxParts) {
+        ::munmap(mapped, size);
+        log_msg(PENGVIN_LOG_WARN, "%s: too many parts (%u), refusing", name.c_str(), count);
+        return false;
+    }
 
     Patch *patch = new Patch();
     patch->name = name;
@@ -249,7 +272,8 @@ bool load_carpatch_file(const std::string &full_path, const std::string &name) {
         uint64_t longest = std::max(r.new_length, r.old_length);
         if (r.old_length == 0 || r.new_length == 0 || r.offset > archive || longest > archive - r.offset ||
             (r.start_count == 0 && r.old_length != r.new_length) || r.start_count > 4096 ||
-            longest > left || r.old_length + r.new_length + 8ull * r.start_count > left) {
+            r.new_length > kMaxVfsChunk || longest > left ||
+            r.old_length + r.new_length + 8ull * r.start_count > left) {
             ok = false;
             break;
         }
@@ -276,7 +300,7 @@ bool load_carpatch_file(const std::string &full_path, const std::string &name) {
     if (!ok || at != size) {
         delete patch;
         ::munmap(mapped, size);
-        log_msg(PENGVIN_LOG_WARN, "%s: truncated or corrupt .carpatch file, ignored", name.c_str());
+        log_msg(PENGVIN_LOG_WARN, "%s: truncated or corrupt .carpatch file, ignored (parsed %zu/%u parts)", name.c_str(), parsed.size(), count);
         return false;
     }
 
@@ -304,11 +328,9 @@ bool load_carpatch_file(const std::string &full_path, const std::string &name) {
         g_state.parts.push_back(std::move(r));
         group->part_indices.push_back(idx);
     }
-
-    log_msg(PENGVIN_LOG_INFO, "%s: loaded (%u parts, archive_size=%" PRIu64 ")",
-            name.c_str(), count, archive);
     return true;
 }
+
 
 bool bypass_signature_check() noexcept {
     if (!g_state.host.memory.find_pattern || !g_state.host.hooks.stage_patch) {
@@ -643,23 +665,40 @@ extern "C" __attribute__((visibility("default"))) bool pengvin_mod_entry(
     try {
         if (!host || !callbacks) return false;
         if (host->abi_version != PENGVIN_MOD_ABI_VERSION) return false;
-        if (host->size < offsetof(pengvin_host_api_t, mod_dir) + sizeof(host->mod_dir)) return false;
+        /* ABI 1.6 needed for host->title_dir and session.to_host_path. */
+        if (host->size < offsetof(pengvin_host_api_t, title_dir) + sizeof(host->title_dir)) {
+            return false;
+        }
+        if (host->size < offsetof(pengvin_host_api_t, session) + sizeof(host->session)) return false;
+        if (!host->session.to_host_path) return false;
 
         g_state.host = *host;
         g_state.has_host = true;
 
-        if (!host->mod_dir.data || host->mod_dir.len == 0) {
-            log_msg(PENGVIN_LOG_ERROR, "mod_dir missing");
+        if (host->mod_dir.data && host->mod_dir.len > 0) {
+            g_state.mod_dir.assign(reinterpret_cast<const char *>(host->mod_dir.data), host->mod_dir.len);
+            while (!g_state.mod_dir.empty() && g_state.mod_dir.back() == '/') g_state.mod_dir.pop_back();
+        }
+        g_state.game_dir_hint = get_game_root_linux(host);
+        if (g_state.game_dir_hint.empty()) {
+            log_msg(PENGVIN_LOG_WARN, "title directory not available from host; archive path resolution may fail");
+        } else {
+            log_msg(PENGVIN_LOG_INFO, "title dir: %s", g_state.game_dir_hint.c_str());
+        }
+
+        std::string carswap_dir = get_carswap_dir(host);
+        if (carswap_dir.empty()) {
+            log_msg(PENGVIN_LOG_ERROR, "neither data_dir nor mod_dir is available");
             return false;
         }
-        g_state.mod_dir.assign(reinterpret_cast<const char *>(host->mod_dir.data), host->mod_dir.len);
-        while (!g_state.mod_dir.empty() && g_state.mod_dir.back() == '/') g_state.mod_dir.pop_back();
-        g_state.game_dir_hint = read_game_dir_from_config();
 
-        std::string carswap_dir = g_state.mod_dir + "/carswap";
         DIR *dir = ::opendir(carswap_dir.c_str());
         if (!dir) {
             log_msg(PENGVIN_LOG_WARN, "carswap directory not found: %s", carswap_dir.c_str());
+            if (host->toast) {
+                const char *m = "Real Car Logos: no .carpatch files found. Put them in the mod data carswap/ folder.";
+                host->toast(host->ctx, pengvin_utf8_t{reinterpret_cast<const uint8_t *>(m), std::strlen(m)}, 6000);
+            }
             return true;
         }
         std::vector<std::string> patch_names;
@@ -673,12 +712,30 @@ extern "C" __attribute__((visibility("default"))) bool pengvin_mod_entry(
         ::closedir(dir);
         std::sort(patch_names.begin(), patch_names.end());
 
-        for (const auto &name : patch_names) {
-            load_carpatch_file(carswap_dir + "/" + name, name);
+        if (patch_names.empty()) {
+            log_msg(PENGVIN_LOG_WARN, "no .carpatch files in: %s", carswap_dir.c_str());
+            if (host->toast) {
+                const char *m = "Real Car Logos: no .carpatch files found. Put them in the mod data carswap/ folder.";
+                host->toast(host->ctx, pengvin_utf8_t{reinterpret_cast<const uint8_t *>(m), std::strlen(m)}, 6000);
+            }
+            return true;
         }
 
-        if (g_state.parts.empty()) {
-            log_msg(PENGVIN_LOG_INFO, "no active .carpatch files: nothing changed");
+        size_t loaded_files = 0;
+        for (const auto &name : patch_names) {
+            if (load_carpatch_file(carswap_dir + "/" + name, name)) {
+                loaded_files++;
+            } else {
+                log_msg(PENGVIN_LOG_WARN, "skipping bad patch file: %s", name.c_str());
+            }
+        }
+
+        if (g_state.parts.empty() || loaded_files == 0) {
+            log_msg(PENGVIN_LOG_INFO, "no active .carpatch files loaded: nothing changed (%zu files seen)", patch_names.size());
+            if (host->toast) {
+                const char *m = "Real Car Logos: .carpatch files could not be loaded (check logs).";
+                host->toast(host->ctx, pengvin_utf8_t{reinterpret_cast<const uint8_t *>(m), std::strlen(m)}, 6000);
+            }
             callbacks->shutdown = shutdown_cb;
             return true;
         }
@@ -691,7 +748,23 @@ extern "C" __attribute__((visibility("default"))) bool pengvin_mod_entry(
             }
         }
         if (needs_unsigned) {
-            bypass_signature_check();
+            /* GTA VI Xbox build 1.0.2.1 (game_scarlett_master.exe PE timestamp 0x6af783d4). */
+            constexpr uint32_t kExpectedTitleTimestamp = 0x6af783d4u;
+            if (host->title_timestamp != 0 && host->title_timestamp != kExpectedTitleTimestamp) {
+                log_msg(PENGVIN_LOG_ERROR,
+                        "refusing signature-check patch on unexpected title timestamp 0x%08x (expected 0x%08x)",
+                        host->title_timestamp, kExpectedTitleTimestamp);
+                if (host->toast) {
+                    const char *m = "Real Car Logos: disabled (unexpected title build).";
+                    host->toast(host->ctx, pengvin_utf8_t{reinterpret_cast<const uint8_t *>(m), std::strlen(m)}, 6000);
+                }
+            } else {
+                if (host->title_timestamp == 0) {
+                    log_msg(PENGVIN_LOG_WARN, "title_timestamp unavailable; applying signature patch for expected build 1.0.2.1");
+                }
+                bypass_signature_check();
+                log_msg(PENGVIN_LOG_INFO, "archive signature check staged off in memory (build 1.0.2.1)");
+            }
         }
 
         if (!g_state.host.world.watch_files) {
@@ -713,8 +786,13 @@ extern "C" __attribute__((visibility("default"))) bool pengvin_mod_entry(
         }
 
         callbacks->shutdown = shutdown_cb;
-        log_msg(PENGVIN_LOG_INFO, "real-car-logos ready (%zu patches, %zu parts, %zu archives)",
-                g_state.patches.size(), g_state.parts.size(), g_state.archives.size());
+        log_msg(PENGVIN_LOG_INFO, "real-car-logos ready (%zu/%zu patches, %zu parts, %zu archives)",
+                loaded_files, patch_names.size(), g_state.parts.size(), g_state.archives.size());
+        if (host->toast) {
+            char m[160];
+            std::snprintf(m, sizeof(m), "Real Car Logos: %zu patch files loaded (%zu parts).", loaded_files, g_state.parts.size());
+            host->toast(host->ctx, pengvin_utf8_t{reinterpret_cast<const uint8_t *>(m), std::strlen(m)}, 3500);
+        }
         return true;
     } catch (...) {
         return false;
