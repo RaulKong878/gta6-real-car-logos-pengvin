@@ -21,11 +21,21 @@ import sys
 import tomllib
 
 root = pathlib.Path(sys.argv[1])
+allowed = {"name", "version", "author", "description", "library", "requires", "network", "enabled", "abi"}
 for path in (root / "mod.toml", root / "native/mod.toml"):
     manifest = tomllib.loads(path.read_text(encoding="utf-8"))
     assert manifest["abi"] == "1.4", f"{path}: expected minimum ABI 1.4"
+    assert set(manifest) <= allowed, f"{path}: unsupported mod.toml fields"
 catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
-assert catalog["mods"][0]["abi"] == "1.4", "catalog must advertise minimum ABI 1.4"
+entry = catalog["mods"][0]
+assert entry["abi"] == "1.4", "catalog must advertise minimum ABI 1.4"
+prebuilt = entry["prebuilt"]
+assert prebuilt["repo"] == "RaulKong878/gta6-real-car-logos-pengvin"
+assert prebuilt["tag"] == "v1.9.0-pengvin.4"
+assert prebuilt["asset"] == "real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz"
+assert "url" not in prebuilt, "do not combine url with an incomplete repo/tag/asset tuple"
+assert len(prebuilt["sha256"]) == 64 and prebuilt["size"] > 0
+assert "\\n" not in entry["description"], "catalog description should contain real line breaks, not escaped backslash-n text"
 print("manifest/catalog compatibility metadata passed")
 PY
 
