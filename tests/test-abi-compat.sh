@@ -31,7 +31,7 @@ entry = next(m for m in catalog["mods"] if m["id"] == "real-car-logos")
 assert entry["abi"] == "1.4", "catalog must advertise minimum ABI 1.4"
 prebuilt = entry["prebuilt"]
 assert prebuilt["repo"] == "RaulKong878/gta6-real-car-logos-pengvin"
-assert prebuilt["tag"] == "v1.9.0-pengvin.5"
+assert prebuilt["tag"] == "v1.9.0-pengvin.6"
 assert prebuilt["asset"] == "real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz"
 assert "url" not in prebuilt, "do not combine url with an incomplete repo/tag/asset tuple"
 assert len(prebuilt["sha256"]) == 64 and prebuilt["size"] > 0
