@@ -27,7 +27,7 @@ for path in (root / "mod.toml", root / "native/mod.toml"):
     assert manifest["abi"] == "1.4", f"{path}: expected minimum ABI 1.4"
     assert set(manifest) <= allowed, f"{path}: unsupported mod.toml fields"
 catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
-entry = catalog["mods"][0]
+entry = next(m for m in catalog["mods"] if m["id"] == "real-car-logos")
 assert entry["abi"] == "1.4", "catalog must advertise minimum ABI 1.4"
 prebuilt = entry["prebuilt"]
 assert prebuilt["repo"] == "RaulKong878/gta6-real-car-logos-pengvin"

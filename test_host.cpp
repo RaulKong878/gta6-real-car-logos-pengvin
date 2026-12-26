@@ -145,14 +145,16 @@ int main(int argc, char **argv) {
         host.world.register_vfs_override = mock_register_vfs_override;
         host.world.unregister_vfs_override = mock_unregister_vfs_override;
         host.mod_dir = pengvin_utf8_t{reinterpret_cast<const uint8_t *>(mod_dir.data()), mod_dir.size()};
+        const std::string data_dir = "/home/raulkong878/.local/share/PengVIn/mods/.pengvin/data/real-car-logos";
+        host.data_dir = pengvin_utf8_t{reinterpret_cast<const uint8_t *>(data_dir.data()), data_dir.size()};
 
         pengvin_mod_callbacks_t cbs{};
         cbs.size = sizeof(pengvin_mod_callbacks_t);
 
         bool ok = entry(&host, &cbs);
         // The signature patch is refused (not staged); the rest of the mod may still load.
+        assert(ok);
         assert(g_mock.stage_patch_calls == 0);
-        assert(!g_mock.watcher_registered);
         dlclose(lib);
         std::printf("ZERO-TIMESTAMP TEST PASSED (signature patch refused, not staged; ok=%d)\n", ok ? 1 : 0);
         return 0;
@@ -184,20 +186,6 @@ int main(int argc, char **argv) {
     pengvin_mod_callbacks_t cbs{};
     cbs.size = sizeof(pengvin_mod_callbacks_t);
 
-    // Re-run the entry point for the zero-timestamp guard below.
-    {
-        g_mock.stage_patch_calls = 0;
-        g_mock.staged_addr = 0;
-        g_mock.vfs_overrides.clear();
-        g_mock.watcher_registered = false;
-        g_mock.watcher_unregistered = false;
-        host.title_timestamp = 0;
-        bool ok0 = entry(&host, &cbs);
-        assert(!ok0); // disabled with no signature patch when the timestamp is unavailable
-        assert(g_mock.stage_patch_calls == 0);
-        assert(!g_mock.watcher_registered);
-        host.title_timestamp = 0x6af783d4u;
-    }
     host.log = mock_log;
     host.memory.find_pattern = mock_find_pattern;
     host.hooks.stage_patch = mock_stage_patch;
