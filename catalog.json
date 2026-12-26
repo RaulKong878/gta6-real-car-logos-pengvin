@@ -1,30 +1,29 @@
 {
   "schema_version": 1,
   "branch": "master",
-  "updated": "2026-12-25T08:15:59Z",
+  "updated": "2026-12-26T04:31:28Z",
   "mods": [
     {
       "id": "real-car-logos",
       "name": "Real Car Logos",
       "version": "1.9.0",
       "author": "robin00795 (Linux/PengVIn port: RaulKong878)",
-      "updated": "2026-12-25T08:15:59Z",
+      "updated": "2026-12-26T04:31:28Z",
       "category": "Graphics",
       "summary": "Replaces the fictional car badges in GTA VI with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, and steering wheels) in all 13 game languages, including traffic vehicles.",
-      "description": "Replaces fictional car badges in GTA VI with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, and steering wheels) in all 13 game languages, including traffic vehicles.\nNo game files modified: all 39 .carpatch files are applied in memory via PengVIn's native FileWatcher & DirectStorage VFS override APIs.\nUpstream: robin00795/gta6-real-car-logos (v1.9), ported natively to Linux x86-64 for PengVIn ABI v1.4+ (stable and unstable/nightly).\nCredits: See CREDITS.txt from the upstream release. Free fan-made mod, not affiliated with Rockstar Games, Take-Two, or the brands shown.",
-
+      "description": "Replaces fictional car badges in GTA VI with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, and steering wheels) in all 13 game languages, including traffic vehicles.\nNo game files modified: all 39 .carpatch files are applied in memory via PengVIn's native FileWatcher & DirectStorage VFS override APIs.\nUpstream: robin00795/gta6-real-car-logos (v1.9), ported natively to Linux x86-64 for PengVIn ABI v1.4+ (stable and unstable/nightly). The Linux/PengVIn loader port was built by RaulKong878.\nCredits: See CREDITS.txt from the upstream release. Free fan-made mod, not affiliated with Rockstar Games, Take-Two, or the brands shown.",
       "library": "real-car-logos.so",
       "path": "native",
       "abi": "1.4",
       "upstream": "https://github.com/robin00795/gta6-real-car-logos",
       "prebuilt": {
         "repo": "RaulKong878/gta6-real-car-logos-pengvin",
-        "tag": "v1.9.0-pengvin.4",
+        "tag": "v1.9.0-pengvin.5",
         "asset": "real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz",
-        "sha256": "14b76b30c4898c1c3e6c327e560b00603fa296861e4b8fd0216c85cf1bd73ee1",
-        "size": 313737
+        "sha256": "cc712db7ef9228fe17e54f9393b4618429ad10365758b041247f21e0e5660f8b",
+        "size": 203029
       },
-      "notes": "Third-party prebuilt. Put the 39 .carpatch files in <PengVIn data dir>/mods/real-car-logos/carswap/ (kept across mod updates; install folder is replaced on update). Generate them from your own title copy (build 1.0.2.1) with the upstream installer/exporter (--exporter <title folder> <logos.pak> <existing output folder>). Disables the archive signature check in memory for build 1.0.2.1 only. Conflicts/overlaps: real-car-names, real-florida-overhaul, or any mod touching the same vehicle badges/names. Offline only. Upstream credits in CREDITS.txt; names/logos belong to their owners."
+      "notes": "Third-party prebuilt. Put the 39 .carpatch files in <PengVIn data dir>/mods/.pengvin/data/real-car-logos/carswap/ (kept across mod updates; the install folder is replaced on update). Generate them from your own title copy (build 1.0.2.1) with the upstream installer/exporter (--exporter <title folder> <logos.pak> <existing output folder>). Disables the archive signature check in memory for build 1.0.2.1 only. Conflicts/overlaps: real-car-names, real-florida-overhaul, or any mod touching the same vehicle badges/names. Offline only. Upstream credits in CREDITS.txt; names/logos belong to their owners."
     }
   ]
 }

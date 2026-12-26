@@ -112,7 +112,52 @@ bool mock_unregister_vfs_override(uintptr_t, uint64_t handle) {
 
 } // namespace
 
-int main() {
+int main(int argc, char **argv) {
+    const bool zero_only = (argc > 1 && std::string(argv[1]) == "zero");
+    if (zero_only) {
+        // 16 MiB fake title image with signature check at +0x8eb600
+        g_mock.title_img.assign(16u * 1024u * 1024u, 0xCC);
+        const size_t sig_off = 0x8eb600;
+        const uint8_t sig_bytes[9] = {0x8A, 0x42, 0x08, 0xA8, 0x01, 0x0F, 0x94, 0xC2, 0xE9};
+        std::memcpy(g_mock.title_img.data() + sig_off, sig_bytes, sizeof(sig_bytes));
+
+        const char *so_path = "/home/raulkong878/.local/share/PengVIn/mods/real-car-logos/real-car-logos.so";
+        void *lib = dlopen(so_path, RTLD_NOW | RTLD_LOCAL);
+        if (!lib) {
+            std::fprintf(stderr, "dlopen failed: %s\n", dlerror());
+            return 1;
+        }
+        auto entry = reinterpret_cast<pengvin_mod_entry_fn>(dlsym(lib, PENGVIN_MOD_ENTRY_SYMBOL));
+        assert(entry != nullptr);
+
+        const std::string mod_dir = "/home/raulkong878/.local/share/PengVIn/mods/real-car-logos";
+        pengvin_host_api_t host{};
+        host.size = sizeof(pengvin_host_api_t);
+        host.abi_version = PENGVIN_MOD_ABI_VERSION;
+        host.title_base = reinterpret_cast<uintptr_t>(g_mock.title_img.data());
+        host.title_image_size = static_cast<uint32_t>(g_mock.title_img.size());
+        host.title_timestamp = 0;
+        host.log = mock_log;
+        host.memory.find_pattern = mock_find_pattern;
+        host.hooks.stage_patch = mock_stage_patch;
+        host.world.watch_files = mock_watch_files;
+        host.world.unwatch_files = mock_unwatch_files;
+        host.world.register_vfs_override = mock_register_vfs_override;
+        host.world.unregister_vfs_override = mock_unregister_vfs_override;
+        host.mod_dir = pengvin_utf8_t{reinterpret_cast<const uint8_t *>(mod_dir.data()), mod_dir.size()};
+
+        pengvin_mod_callbacks_t cbs{};
+        cbs.size = sizeof(pengvin_mod_callbacks_t);
+
+        bool ok = entry(&host, &cbs);
+        // The signature patch is refused (not staged); the rest of the mod may still load.
+        assert(g_mock.stage_patch_calls == 0);
+        assert(!g_mock.watcher_registered);
+        dlclose(lib);
+        std::printf("ZERO-TIMESTAMP TEST PASSED (signature patch refused, not staged; ok=%d)\n", ok ? 1 : 0);
+        return 0;
+    }
+
     // 16 MiB fake title image with signature check at +0x8eb600
     g_mock.title_img.assign(16u * 1024u * 1024u, 0xCC);
     const size_t sig_off = 0x8eb600;
@@ -136,6 +181,23 @@ int main() {
     host.title_base = reinterpret_cast<uintptr_t>(g_mock.title_img.data());
     host.title_image_size = static_cast<uint32_t>(g_mock.title_img.size());
     host.title_timestamp = 0x6af783d4u; // GTA VI build 1.0.2.1 expected by the signature patch
+    pengvin_mod_callbacks_t cbs{};
+    cbs.size = sizeof(pengvin_mod_callbacks_t);
+
+    // Re-run the entry point for the zero-timestamp guard below.
+    {
+        g_mock.stage_patch_calls = 0;
+        g_mock.staged_addr = 0;
+        g_mock.vfs_overrides.clear();
+        g_mock.watcher_registered = false;
+        g_mock.watcher_unregistered = false;
+        host.title_timestamp = 0;
+        bool ok0 = entry(&host, &cbs);
+        assert(!ok0); // disabled with no signature patch when the timestamp is unavailable
+        assert(g_mock.stage_patch_calls == 0);
+        assert(!g_mock.watcher_registered);
+        host.title_timestamp = 0x6af783d4u;
+    }
     host.log = mock_log;
     host.memory.find_pattern = mock_find_pattern;
     host.hooks.stage_patch = mock_stage_patch;
@@ -144,9 +206,8 @@ int main() {
     host.world.register_vfs_override = mock_register_vfs_override;
     host.world.unregister_vfs_override = mock_unregister_vfs_override;
     host.mod_dir = pengvin_utf8_t{reinterpret_cast<const uint8_t *>(mod_dir.data()), mod_dir.size()};
-
-    pengvin_mod_callbacks_t cbs{};
-    cbs.size = sizeof(pengvin_mod_callbacks_t);
+    const std::string data_dir = "/home/raulkong878/.local/share/PengVIn/mods/.pengvin/data/real-car-logos";
+    host.data_dir = pengvin_utf8_t{reinterpret_cast<const uint8_t *>(data_dir.data()), data_dir.size()};
 
     bool ok = entry(&host, &cbs);
     assert(ok);

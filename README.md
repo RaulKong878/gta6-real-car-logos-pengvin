@@ -84,12 +84,13 @@ This repo ships the **native Linux loader** (`.so`) + source. The 39 `.carpatch`
 ```bash
 git clone https://github.com/robin00795/gta6-real-car-logos.git
 cd gta6-real-car-logos
-./build/build-exporter.sh
+cargo build --release --manifest-path src/installer/Cargo.toml
+# output: src/installer/target/release/exporter
 mkdir -p out/carswap
-./build/exporter "/path/to/GTAVI" ./logos.pak ./out
+./src/installer/target/release/exporter "/path/to/GTAVI" ./logos.pak ./out
 cp -a out/carswap/. ~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/
 ```
-Use the real path to your title folder (the one that contains `levels.rpf` / game files). `logos.pak` is in the upstream repo.
+Use the real path to your title folder (the one that contains `levels.rpf` / game files). `logos.pak` is only included in the upstream release zip (download it from the upstream Releases page); the exporter is built with `cargo build --release` in `src/installer` (`./build/build-exporter.sh` and `./build/exporter` do not exist upstream).
 
 **Windows (upstream installer):** run the upstream installer against your own title copy to generate `carswap/`, then copy that `carswap/` folder to `~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/` on Linux.
 

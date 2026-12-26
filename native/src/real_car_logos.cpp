@@ -136,11 +136,16 @@ static std::string get_carswap_dir(const pengvin_host_api_t *host) {
     if (host->data_dir.data && host->data_dir.len > 0) {
         std::string base(reinterpret_cast<const char *>(host->data_dir.data), host->data_dir.len);
         while (!base.empty() && base.back() == '/') base.pop_back();
-        return join_path(base, "carswap");
+        // PengVIn stores mod data under <data_dir>/mods/.pengvin/data/<mod id>/carswap.
+        if (base.find("/mods/.pengvin/data/real-car-logos") != std::string::npos) {
+            return join_path(base, "carswap");
+        }
+        return join_path(base, "mods/.pengvin/data/real-car-logos/carswap");
     }
     if (host->mod_dir.data && host->mod_dir.len > 0) {
         std::string base(reinterpret_cast<const char *>(host->mod_dir.data), host->mod_dir.len);
         while (!base.empty() && base.back() == '/') base.pop_back();
+        // Fallback: install folder is replaced on updates, so this is only a last resort.
         return join_path(base, "carswap");
     }
     return {};
@@ -153,7 +158,15 @@ std::string extract_basename(const std::string &path) {
 
 static std::string title_path_to_linux(const char *raw_path, size_t raw_len) {
     if (!raw_path || raw_len == 0) return {};
-    std::string p(raw_path, raw_len);
+    std::string original(raw_path, raw_len);
+    if (g_state.has_host && g_state.host.session.to_host_path) {
+        std::string mapped = host_path_to_linux(&g_state.host, original.c_str());
+        if (!mapped.empty()) {
+            struct stat st {};
+            if (::stat(mapped.c_str(), &st) == 0 && S_ISREG(st.st_mode)) return mapped;
+        }
+    }
+    std::string p(original);
     std::replace(p.begin(), p.end(), '\\', '/');
     // Fast path: already a host path.
     if (!p.empty() && p.front() == '/') {
@@ -772,12 +785,24 @@ extern "C" __attribute__((visibility("default"))) bool pengvin_mod_entry(
                     const char *m = "Real Car Logos: disabled (unexpected title build).";
                     host->toast(host->ctx, pengvin_utf8_t{reinterpret_cast<const uint8_t *>(m), std::strlen(m)}, 6000);
                 }
-            } else {
-                if (host->title_timestamp == 0) {
-                    log_msg(PENGVIN_LOG_WARN, "title_timestamp unavailable; applying signature patch for expected build 1.0.2.1");
+            } else if (host->title_timestamp == 0) {
+                log_msg(PENGVIN_LOG_ERROR,
+                        "refusing signature-check patch because title_timestamp is unavailable");
+                if (host->toast) {
+                    const char *m = "Real Car Logos: disabled (title timestamp unavailable).";
+                    host->toast(host->ctx, pengvin_utf8_t{reinterpret_cast<const uint8_t *>(m), std::strlen(m)}, 6000);
                 }
-                bypass_signature_check();
-                log_msg(PENGVIN_LOG_INFO, "archive signature check staged off in memory (build 1.0.2.1)");
+            } else {
+                if (!bypass_signature_check()) {
+                    log_msg(PENGVIN_LOG_ERROR,
+                            "refusing signature-check patch: bypass failed on expected title build 1.0.2.1");
+                    if (host->toast) {
+                        const char *m = "Real Car Logos: disabled (signature check could not be bypassed).";
+                        host->toast(host->ctx, pengvin_utf8_t{reinterpret_cast<const uint8_t *>(m), std::strlen(m)}, 6000);
+                    }
+                } else {
+                    log_msg(PENGVIN_LOG_INFO, "archive signature check staged off in memory (build 1.0.2.1)");
+                }
             }
         }
 

@@ -31,13 +31,18 @@ entry = catalog["mods"][0]
 assert entry["abi"] == "1.4", "catalog must advertise minimum ABI 1.4"
 prebuilt = entry["prebuilt"]
 assert prebuilt["repo"] == "RaulKong878/gta6-real-car-logos-pengvin"
-assert prebuilt["tag"] == "v1.9.0-pengvin.4"
+assert prebuilt["tag"] == "v1.9.0-pengvin.5"
 assert prebuilt["asset"] == "real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz"
 assert "url" not in prebuilt, "do not combine url with an incomplete repo/tag/asset tuple"
 assert len(prebuilt["sha256"]) == 64 and prebuilt["size"] > 0
 assert "\\n" not in entry["description"], "catalog description should contain real line breaks, not escaped backslash-n text"
 print("manifest/catalog compatibility metadata passed")
 PY
+
+g++ -std=c++17 -O2 -Wall -Wextra -I"$ROOT/include" "$ROOT/test_host.cpp" \
+    "$TMP/native-real-car-logos.so" -ldl -lz -o "$TMP/test_host"
+"$TMP/test_host" >/dev/null
+"$TMP/test_host" zero >/dev/null
 
 for minor in 4 6 8; do
     "$TMP/abi-smoke" "$ROOT/build/real-car-logos.so" "$minor"
