@@ -2809,9 +2809,9 @@
       "notes": "Third-party prebuilt. Put the 39 .carpatch files in <PengVIn data dir>/mods/real-car-logos/carswap/ (kept across mod updates; install folder is replaced on update). Generate them from your own title copy (build 1.0.2.1) with the upstream installer/exporter (--exporter <title folder> <logos.pak> <existing output folder>). Disables the archive signature check in memory for build 1.0.2.1 only. Conflicts/overlaps: real-car-names, real-florida-overhaul, or any mod touching the same vehicle badges/names. Offline only. Upstream credits in CREDITS.txt; names/logos belong to their owners.",
       "upstream": "https://github.com/robin00795/gta6-real-car-logos",
       "prebuilt": {
-        "sha256": "cc712db7ef9228fe17e54f9393b4618429ad10365758b041247f21e0e5660f8b",
+        "sha256": "5dd38c1cabeb9a45c56979f686b87b471c88736cd3e4e5dcf1a0c4620349713d",
         "tag": "v1.9.0-pengvin.5",
-        "size": 203029,
+        "size": 203006,
         "asset": "real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz"
       },
       "updated": "2026-12-26T04:31:28Z"
