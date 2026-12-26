@@ -2811,7 +2811,8 @@
         "sha256": "5dd38c1cabeb9a45c56979f686b87b471c88736cd3e4e5dcf1a0c4620349713d",
         "tag": "v1.9.0-pengvin.5",
         "size": 203006,
-        "asset": "real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz"
+        "asset": "real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz",
+        "repo": "RaulKong878/gta6-real-car-logos-pengvin"
       },
       "updated": "2026-12-26T04:31:28Z",
       "abi": "1.4"
