@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-27T06:22:35Z",
+  "mods": [
+    {
+      "id": "real-car-logos",
+      "name": "Real Car Logos",
+      "version": "1.9.0",
+      "author": "robin00795 (Linux/PengVIn port: RaulKong878)",
+      "updated": "2026-12-27T06:22:35Z",
+      "added": "2026-12-27T06:22:35Z",
+      "category": "Vehicles",
+      "summary": "Real-world brand badges and real names for 168 vehicles (cars, motorbikes, quads, steering wheels) in 13 languages.",
+      "description": "Replaces fictional vehicle badges with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, and steering wheels) in all 13 languages, including traffic vehicles. No title files modified: applied in memory via PengVIn ABI 1.6+.",
+      "library": "real-car-logos.so",
+      "abi": "1.6",
+      "notes": "Third-party prebuilt (ABI 1.6+). Turns off the archive signature check in memory for title build 1.0.2.1 (0x6af783d4) only; offline only. Place the 39 .carpatch files (generated from your own copy of the title with logos-installeur --exporter) in <PengVIn data dir>/mods/.pengvin/data/real-car-logos/carswap/. Overlaps/conflicts: real-car-names, real-florida-overhaul, or any mod changing the same vehicle badges or names.",
+      "upstream": "https://github.com/robin00795/gta6-real-car-logos",
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#12161f\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"none\" stroke=\"#e63946\" stroke-width=\"3.5\"/><path d=\"M19 36l4-10h18l4 10v6H19z\" fill=\"#f1faee\"/><circle cx=\"24\" cy=\"42\" r=\"3\" fill=\"#e63946\"/><circle cx=\"40\" cy=\"42\" r=\"3\" fill=\"#e63946\"/></svg>",
+      "prebuilt": {
+        "repo": "RaulKong878/gta6-real-car-logos-pengvin",
+        "tag": "v1.9.0-pengvin.5",
+        "asset": "real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz",
+        "sha256": "f7548734bed6043d4b96078db0aac96ce65fd39e5b7c5005bc5efb3dc4cc18a4",
+        "size": 1720059
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+# Real Car Logos — Native PengVIn Port (Linux x86-64)
+
+Native Linux (`x86-64`) PengVIn port (ABI `1.6+`) of **Real Car Logos (v1.9)** by **robin00795**: [github.com/robin00795/gta6-real-car-logos](https://github.com/robin00795/gta6-real-car-logos).
+
+The original mod, badges, vehicle names, `.carpatch` format, and design belong to **robin00795**. This repository contains only the native Linux/PengVIn loader written in C++17 (wrapped in a minimal Cargo `cdylib` so only `pengvin_mod_entry` is exported).
+
+Replaces fictional vehicle badges with real-world brand badges and real vehicle names across **168 vehicles** (cars, motorbikes, quads, and **148 steering wheels**) in all **13 languages** — traffic vehicles included — with **zero title files modified on disk**.
+
+![Jaguar XE SV Project 8](docs/images/jaguar-xe-sv-rear.jpg)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Ducati Panigale V2](docs/images/ducati-panigale-v2.jpg) | ![Harley-Davidson Night Rod](docs/images/harley-davidson-night-rod.jpg) |
+| ![Chrysler 300C](docs/images/chrysler-300c-rear.jpg) | ![Mercedes-AMG](docs/images/mercedes-amg-rear.jpg) |
+| ![Range Rover Sport](docs/images/range-rover-sport-rear.jpg) | ![Chrysler 300C steering wheel](docs/images/chrysler-300c-steering-wheel.jpg) |
+
+## Requirements
+
+- Linux `x86-64` with **PengVIn** (ABI `1.6+`; tested on Stable `0.3.2` and Unstable/Nightly)
+- Title build `1.0.2.1` (`0x6af783d4`), offline only
+- ~3 GB free space for the generated `.carpatch` files
+
+## Install
+
+### Option A — PengVIn Mod Browser
+
+1. Open **PengVIn Launcher → Mods → Sources** and add:
+   `https://github.com/RaulKong878/gta6-real-car-logos-pengvin`
+2. Install **Real Car Logos** from the catalog.
+3. Generate and place the 39 `.carpatch` files into PengVIn's persistent mod data directory (see below), then enable the mod.
+
+### Option B — Manual Release Archive
+
+1. Download `real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz` from [Releases](https://github.com/RaulKong878/gta6-real-car-logos-pengvin/releases/latest).
+2. Extract into `~/.local/share/PengVIn/mods/`:
+   ```bash
+   mkdir -p ~/.local/share/PengVIn/mods
+   tar -xzf real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz -C ~/.local/share/PengVIn/mods/
+   ```
+3. Generate and place the 39 `.carpatch` files into:
+   `~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/`
+
+## Generating the `.carpatch` Files on Linux
+
+The `.carpatch` files are generated from your own copy of the title and are not redistributed here:
+
+1. Download `Vrais-Logos-Voitures-1.9.zip` from [robin00795/gta6-real-car-logos Releases](https://github.com/robin00795/gta6-real-car-logos/releases/latest) and extract `logos.pak`.
+2. Build the upstream Rust exporter natively on Linux:
+   ```bash
+   git clone https://github.com/robin00795/gta6-real-car-logos.git
+   cd gta6-real-car-logos/src/installer
+   cargo build --release
+   ```
+3. Export the 39 `.carpatch` files directly into PengVIn's persistent data folder:
+   ```bash
+   mkdir -p ~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap
+   ./target/release/logos-installeur --exporter "<title folder>" "<path/to/logos.pak>" ~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap
+   ```
+
+## Build from Source
+
+```bash
+# Requires: Rust toolchain (cargo/rustc), g++ (C++17), zlib-dev
+cargo build --release --locked
+```
+
+The output `target/release/libreal_car_logos.so` exports only `pengvin_mod_entry`. Use `./scripts/package.sh` to produce the release tarball in `dist/`.
+
+## Known Limits & Conflicts
+
+- Overlapping mods: `real-car-names`, `real-florida-overhaul`, or any mod modifying the same vehicle badges/names.
+- Turns off the archive signature check in memory (only for build `1.0.2.1` with timestamp `0x6af783d4`).
+- Some damaged panels revert to the old badge after a crash; distant LODs may show simplified text; dialogue/mission text keeps original names.
+
+## Credits
+
+- **Original mod, badges, names & design:** [robin00795](https://github.com/robin00795/gta6-real-car-logos) (`v1.9`)
+- **Native Linux / PengVIn port:** RaulKong878
+- Upstream credits: [CREDITS.txt](CREDITS.txt). Free fan-made mod; names and logos belong to their respective owners.
+
+<!-- portwatch-verify-zectbqtmlwhl -->
