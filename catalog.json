@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-27T06:22:35Z",
+  "updated": "2026-12-27T06:27:07Z",
   "mods": [
     {
       "id": "real-car-logos",
       "name": "Real Car Logos",
       "version": "1.9.0",
       "author": "robin00795 (Linux/PengVIn port: RaulKong878)",
-      "updated": "2026-12-27T06:22:35Z",
-      "added": "2026-12-27T06:22:35Z",
+      "updated": "2026-12-27T06:27:07Z",
+      "added": "2026-12-27T06:27:07Z",
       "category": "Vehicles",
-      "summary": "Real-world brand badges and real names for 168 vehicles (cars, motorbikes, quads, steering wheels) in 13 languages.",
-      "description": "Replaces fictional vehicle badges with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, and steering wheels) in all 13 languages, including traffic vehicles. No title files modified: applied in memory via PengVIn ABI 1.6+.",
+      "summary": "Real brand badges and real names for 168 vehicles (cars, motorbikes, quads, 148 steering wheels) in 13 languages, by robin00795.",
+      "description": "Replaces fictional vehicle badges with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, and 148 steering wheels) in all 13 languages, including traffic vehicles. No title files modified: applied in memory via PengVIn ABI 1.6+. Original mod and data by robin00795; Linux port by RaulKong878.",
       "library": "real-car-logos.so",
       "abi": "1.6",
       "notes": "Third-party prebuilt (ABI 1.6+). Turns off the archive signature check in memory for title build 1.0.2.1 (0x6af783d4) only; offline only. Place the 39 .carpatch files (generated from your own copy of the title with logos-installeur --exporter) in <PengVIn data dir>/mods/.pengvin/data/real-car-logos/carswap/. Overlaps/conflicts: real-car-names, real-florida-overhaul, or any mod changing the same vehicle badges or names.",
@@ -21,8 +21,8 @@
         "repo": "RaulKong878/gta6-real-car-logos-pengvin",
         "tag": "v1.9.0-pengvin.5",
         "asset": "real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz",
-        "sha256": "f7548734bed6043d4b96078db0aac96ce65fd39e5b7c5005bc5efb3dc4cc18a4",
-        "size": 1720059
+        "sha256": "fe84c4246363a98a3f354e6efea257117cf9121d73af0492bf6028eccc1e43ec",
+        "size": 1719864
       }
     }
   ]
