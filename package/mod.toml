@@ -1,9 +1,9 @@
 name = "Real Car Logos"
-version = "1.9.0"
+version = "2.1.0"
 author = "robin00795 (Linux/PengVIn port: RaulKong878)"
-description = """Replaces fictional vehicle badges with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, and steering wheels) in all 13 languages, including traffic vehicles.
-No title files modified: all 39 .carpatch files are applied in memory via PengVIn's native FileWatcher and DirectStorage VFS override APIs (ABI 1.6+).
-Upstream: robin00795/gta6-real-car-logos (v1.9), ported natively to Linux x86-64.
+description = """Replaces fictional vehicle badges with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, 148 steering wheels) and ~600 truck, van, and bus liveries in all 13 languages, including traffic vehicles.
+No title files modified: all 41 .carpatch files are applied in memory via PengVIn's native FileWatcher and DirectStorage VFS override APIs (ABI 1.6+).
+Upstream: robin00795/gta6-real-car-logos (v2.1), ported natively to Linux x86-64.
 Credits: See CREDITS.txt from the upstream release. Free fan-made mod, not affiliated with the title publisher or the brands shown."""
 library = "real-car-logos.so"
 enabled = false

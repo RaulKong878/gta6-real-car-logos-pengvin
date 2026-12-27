@@ -21,7 +21,7 @@ cp package/LICENSE "$PKG/LICENSE"
 cp package/images/*.jpg "$PKG/images/"
 
 mkdir -p dist
-TARBALL="dist/real-car-logos-pengvin-v1.9.0-linux-x86_64-pengvin.tar.gz"
+TARBALL="dist/real-car-logos-pengvin-v2.1.0-linux-x86_64-pengvin.tar.gz"
 tar --sort=name --mtime='UTC 2026-12-27' --owner=0 --group=0 --numeric-owner -czf "$TARBALL" -C "$STAGE" real-car-logos
 
 SHA256="$(sha256sum "$TARBALL" | awk '{print $1}')"

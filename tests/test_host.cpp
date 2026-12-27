@@ -326,7 +326,7 @@ int main(int argc, char **argv) {
 
         assert(g_mock.error_logs == 0);
         assert(g_mock.warn_logs == 0);
-        assert(g_mock.vfs_overrides.size() == 615);
+        assert(g_mock.vfs_overrides.size() == 1233);
 
         cbs.shutdown(cbs.user);
         assert(g_mock.watcher_unregistered);
@@ -334,6 +334,6 @@ int main(int argc, char **argv) {
     }
 
     dlclose(lib);
-    std::printf("ALL ABI + REAL-ARCHIVE TESTS PASSED (vfs_overrides=615, errors=0, warns=0)\n");
+    std::printf("ALL ABI + REAL-ARCHIVE TESTS PASSED (vfs_overrides=%zu, errors=0, warns=0)\n", g_mock.vfs_overrides.size());
     return 0;
 }
