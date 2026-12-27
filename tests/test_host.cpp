@@ -333,6 +333,45 @@ int main(int argc, char **argv) {
         assert(g_mock.vfs_unregistered == g_mock.vfs_overrides.size());
     }
 
+    // Test 5: End-to-end automatic .carpatch generation from logos.pak + cache hit on second launch
+    {
+        const char *pak_src = "/home/raulkong878/.local/share/PengVIn/mod-builds/real-car-logos/release-2.1/extracted/Vrais-Logos-Voitures-2.1/logos.pak";
+        struct stat pak_st {};
+        if (::stat(pak_src, &pak_st) == 0) {
+            std::string tmp_mod = "/tmp/rcl-autogen-test-mod";
+            std::string tmp_data = "/tmp/rcl-autogen-test-data";
+            std::system(("rm -rf " + tmp_mod + " " + tmp_data + " && mkdir -p " + tmp_mod + " " + tmp_data).c_str());
+            assert(::symlink(pak_src, (tmp_mod + "/logos.pak").c_str()) == 0);
+
+            reset_mock();
+            pengvin_host_api_t host = make_host(tmp_data, title_dir, 0x6af783d4u);
+            host.mod_dir = pengvin_utf8_t{reinterpret_cast<const uint8_t *>(tmp_mod.data()), tmp_mod.size()};
+            pengvin_mod_callbacks_t cbs{};
+            cbs.size = sizeof(cbs);
+            assert(entry(&host, &cbs));
+            assert(g_mock.stage_patch_calls == 1);
+            assert(g_mock.watcher_registered);
+            assert(has_log_substr("auto-generated 41 .carpatch files"));
+            struct stat stamp_st {};
+            assert(::stat((tmp_data + "/carswap/.pak-sha256").c_str(), &stamp_st) == 0);
+            cbs.shutdown(cbs.user);
+
+            // Second launch: cache hit (0 ms rebuild)
+            reset_mock();
+            pengvin_host_api_t host2 = make_host(tmp_data, title_dir, 0x6af783d4u);
+            host2.mod_dir = pengvin_utf8_t{reinterpret_cast<const uint8_t *>(tmp_mod.data()), tmp_mod.size()};
+            pengvin_mod_callbacks_t cbs2{};
+            cbs2.size = sizeof(cbs2);
+            assert(entry(&host2, &cbs2));
+            assert(has_log_substr("patch cache up to date"));
+            assert(g_mock.error_logs == 0);
+            assert(g_mock.warn_logs == 0);
+            cbs2.shutdown(cbs2.user);
+
+            std::system(("rm -rf " + tmp_mod + " " + tmp_data).c_str());
+        }
+    }
+
     dlclose(lib);
     std::printf("ALL ABI + REAL-ARCHIVE TESTS PASSED (vfs_overrides=%zu, errors=0, warns=0)\n", g_mock.vfs_overrides.size());
     return 0;

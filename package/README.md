@@ -7,9 +7,9 @@ Replaces fictional vehicle badges with real-world brand badges and real vehicle 
 - **Motorbikes & quads:** Ducati, BMW, Honda, Yamaha, KTM, Suzuki, Harley-Davidson, Vespa, and Can-Am across all liveries.
 - **No title files modified:** All 41 `.carpatch` files are applied in memory (offline only; turns off the archive signature check in memory for build `1.0.2.1`).
 
-## Data Folder
+## Automatic Setup & Updates
 
-Place the 41 `.carpatch` files generated from your own copy of the title into `<PengVIn data dir>/mods/.pengvin/data/real-car-logos/carswap/`.
+When installed from PengVIn Mod Browser, `logos.pak` is fetched automatically from upstream and the 41 `.carpatch` files are generated automatically from your own copy of the title into `<PengVIn data dir>/mods/.pengvin/data/real-car-logos/carswap/` on first launch (and regenerated automatically whenever you update).
 
 ## Known Limits & Conflicts
 

@@ -20,6 +20,17 @@
 #include <vector>
 #include <zlib.h>
 
+using sync_patches_fn = int32_t (*)(
+    const uint8_t *mod_dir_ptr,
+    size_t mod_dir_len,
+    const uint8_t *data_dir_ptr,
+    size_t data_dir_len,
+    const uint8_t *title_dir_ptr,
+    size_t title_dir_len,
+    uint32_t *out_count,
+    uint8_t *err_buf,
+    size_t err_cap);
+
 namespace {
 
 constexpr uint32_t kFlagNeedsUnsigned = 1u;
@@ -677,7 +688,8 @@ void shutdown_cb(uintptr_t) noexcept {
 
 extern "C" __attribute__((visibility("default"))) bool pengvin_mod_entry(
     const pengvin_host_api_t *host,
-    pengvin_mod_callbacks_t *callbacks) {
+    pengvin_mod_callbacks_t *callbacks,
+    sync_patches_fn sync_fn) {
     try {
         if (!host || !callbacks) return false;
         if (host->abi_version != PENGVIN_MOD_ABI_VERSION) return false;
@@ -709,6 +721,40 @@ extern "C" __attribute__((visibility("default"))) bool pengvin_mod_entry(
             }
         } else {
             g_state.title_dir.clear();
+        }
+
+        // Refuse unsupported title builds before running any auto-generation
+        if (g_state.host.title_timestamp != kExpectedTitleTimestamp) {
+            log_msg(PENGVIN_LOG_WARN,
+                    "unexpected title build timestamp (0x%08x, expected 0x%08x); mod disabled",
+                    g_state.host.title_timestamp, kExpectedTitleTimestamp);
+            toast_msg(6000, "Real Car Logos: unsupported title build (0x%08x); mod disabled",
+                      g_state.host.title_timestamp);
+            callbacks->shutdown = shutdown_cb;
+            return true;
+        }
+
+        // Auto-generate or update .carpatch files from <mod_dir>/logos.pak if present
+        if (sync_fn && g_state.host.mod_dir.data && g_state.host.mod_dir.len > 0) {
+            uint32_t gen_count = 0;
+            uint8_t err_buf[512]{};
+            int32_t sync_rc = sync_fn(
+                g_state.host.mod_dir.data, g_state.host.mod_dir.len,
+                g_state.host.data_dir.data, g_state.host.data_dir.len,
+                g_state.host.title_dir.data, g_state.host.title_dir.len,
+                &gen_count, err_buf, sizeof(err_buf));
+            if (sync_rc == 2) {
+                log_msg(PENGVIN_LOG_INFO, "auto-generated %u .carpatch files from logos.pak", gen_count);
+                toast_msg(5000, "Real Car Logos: generated %u patch files automatically", gen_count);
+            } else if (sync_rc == 1) {
+                log_msg(PENGVIN_LOG_INFO, "patch cache up to date with logos.pak");
+            } else if (sync_rc < 0) {
+                const char *err_s = err_buf[0] ? reinterpret_cast<const char *>(err_buf) : "unknown error";
+                log_msg(PENGVIN_LOG_ERROR, "auto-generation failed: %s", err_s);
+                toast_msg(7000, "Real Car Logos: patch setup failed (%s)", err_s);
+                callbacks->shutdown = shutdown_cb;
+                return true;
+            }
         }
 
         std::string carswap_dir = g_state.data_dir + "/carswap";

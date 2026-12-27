@@ -1,29 +1,44 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-27T06:50:25Z",
+  "updated": "2026-12-27T06:55:20Z",
   "mods": [
     {
       "id": "real-car-logos",
       "name": "Real Car Logos",
       "version": "2.1.0",
       "author": "robin00795 (Linux/PengVIn port: RaulKong878)",
-      "updated": "2026-12-27T06:50:25Z",
+      "updated": "2026-12-27T06:55:20Z",
       "added": "2026-12-27T06:22:30Z",
       "category": "Vehicles",
       "summary": "Real brand badges and names for 168 vehicles (148 steering wheels) plus ~600 truck, van, and bus liveries in 13 languages, by robin00795.",
-      "description": "Replaces fictional vehicle badges with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, 148 steering wheels) plus ~600 truck, van, bus, and work-vehicle liveries in all 13 languages, including traffic vehicles. No title files modified: applied in memory via PengVIn ABI 1.6+. Original mod and data by robin00795; Linux port by RaulKong878.",
+      "description": "Replaces fictional vehicle badges with real-world brand badges and real vehicle names across 168 vehicles (cars, motorbikes, quads, 148 steering wheels) plus ~600 truck, van, bus, and work-vehicle liveries in all 13 languages, including traffic vehicles. No title files modified: applied in memory via PengVIn ABI 1.6+, with automatic patch generation on first launch and updates. Original mod and data by robin00795; Linux port by RaulKong878.",
       "library": "real-car-logos.so",
       "abi": "1.6",
-      "notes": "Third-party prebuilt (ABI 1.6+). Turns off the archive signature check in memory for title build 1.0.2.1 (0x6af783d4) only; offline only. Place the 41 .carpatch files (generated from your own copy of the title with logos-installeur --exporter) in <PengVIn data dir>/mods/.pengvin/data/real-car-logos/carswap/. Overlaps/conflicts: real-car-names, real-florida-overhaul, or any mod changing the same vehicle badges or names.",
+      "notes": "Third-party prebuilt (ABI 1.6+). Automatically downloads logos.pak from upstream v2.1 and generates (and updates) the 41 .carpatch files in <PengVIn data dir>/mods/.pengvin/data/real-car-logos/carswap/ on first launch (~3 GB free required, build 1.0.2.1 / 0x6af783d4 only). Turns off the archive signature check in memory; offline only. Overlaps/conflicts: real-car-names, real-florida-overhaul, or any mod changing the same vehicle badges or names.",
       "upstream": "https://github.com/robin00795/gta6-real-car-logos",
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#12161f\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"none\" stroke=\"#e63946\" stroke-width=\"3.5\"/><path d=\"M19 36l4-10h18l4 10v6H19z\" fill=\"#f1faee\"/><circle cx=\"24\" cy=\"42\" r=\"3\" fill=\"#e63946\"/><circle cx=\"40\" cy=\"42\" r=\"3\" fill=\"#e63946\"/></svg>",
       "prebuilt": {
         "repo": "RaulKong878/gta6-real-car-logos-pengvin",
-        "tag": "v2.1.0-pengvin.1",
+        "tag": "v2.1.0-pengvin.2",
         "asset": "real-car-logos-pengvin-v2.1.0-linux-x86_64-pengvin.tar.gz",
-        "sha256": "cd06967bd88291c8b8d328bfaea3e4e94dc695d0600fdf9e2f6d555c98ad63a6",
-        "size": 2553089
-      }
+        "sha256": "d6705104b65ac888f340079f38393aaac1e31f15ee270cb84948d33af2da832a",
+        "size": 2895468
+      },
+      "assets": [
+        {
+          "repo": "robin00795/gta6-real-car-logos",
+          "tag": "v2.1",
+          "asset": "Vrais-Logos-Voitures-2.1.zip",
+          "sha256": "941f5a288c63e3155f59e5fffb1d38597c8ab62212150494bace6218457f75dd",
+          "size": 377796337,
+          "extract": [
+            {
+              "from": "Vrais-Logos-Voitures-2.1/logos.pak",
+              "to": "logos.pak"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

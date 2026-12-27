@@ -24,12 +24,12 @@ Replaces fictional vehicle badges with real-world brand badges and real vehicle 
 
 ## Install
 
-### Option A — PengVIn Mod Browser
+### Option A — PengVIn Mod Browser (Recommended, 100% Automatic)
 
 1. Open **PengVIn Launcher → Mods → Sources** and add:
    `https://github.com/RaulKong878/gta6-real-car-logos-pengvin`
-2. Install **Real Car Logos** from the catalog.
-3. Generate and place the 41 `.carpatch` files into PengVIn's persistent mod data directory (see below), then enable the mod.
+2. Click **Install** on **Real Car Logos** and enable it.
+3. Launch the game — PengVIn downloads `logos.pak` automatically from upstream, and the mod generates (and updates) all 41 `.carpatch` files in parallel from your own copy of the title into `~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/` (~3 GB free required).
 
 ### Option B — Manual Release Archive
 
