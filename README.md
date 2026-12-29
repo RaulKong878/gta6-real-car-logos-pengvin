@@ -59,6 +59,35 @@ The `.carpatch` files are generated from your own copy of the title and are not 
    ./target/release/logos-installeur --exporter "<title folder>" "<path/to/logos.pak>" ~/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap
    ```
 
+### Optional Ford Raptor grille and tailgate badges
+
+After the first launch, close the game. With Deno 2 installed, run the following
+from this source checkout in Bash. This rebuilds the FORD lettering on the
+Caracara 4x4 across eight meshes. It preserves the existing paint and materials.
+The loader and automatic installer do not require Deno.
+
+![Mesh preview of the grille (top) and tailgate (bottom)](docs/images/raptor-badges.png)
+
+```bash
+pickup="$HOME/.local/share/PengVIn/mods/.pengvin/data/real-car-logos/carswap/marques_pickup.carpatch"
+deno run --allow-read="$pickup" --allow-write="$pickup.new" \
+  scripts/raptor/main.js "$pickup" "$pickup.new" &&
+  ln -- "$pickup" "$pickup.original" &&
+  mv -- "$pickup.new" "$pickup"
+```
+
+The tool accepts only the exact unmodified v2.1 pickup cache it was tested with.
+It verifies the input SHA-256 and checks all six recompressed streams before
+creating a new file. The commands keep the original as a hard link and stop if
+either auxiliary path already exists. Do not rename a partial output after an error.
+
+To restore the backup with the game closed, run `mv -- "$pickup.original" "$pickup"`
+in the same shell. If an update regenerates the cache, keep the new version.
+Reapply only to a compatible cache and move old backups aside first.
+
+Run the geometry tests without any game files using
+`deno test --allow-read=scripts/raptor scripts/raptor`.
+
 ## Build from Source
 
 ```bash
